@@ -1,4 +1,4 @@
-# GeoBIM: Automated IDS-Validated IFC 4 to CityGML 3.0 Framework
+# An Open-Source, Reproducible IDS and LoGeoRef50 Pre-Validation Pipeline for Semantic-Preserving IFC 4 to CityGML 3.0 and 3DCityDB v5 Integration in Urban GIS
 
 > **Status:** Active Research — Professional Master in BIM Thesis  
 > **Approach:** 100% Open Standards & Open-Source Tooling (Zero Proprietary Middleware)
