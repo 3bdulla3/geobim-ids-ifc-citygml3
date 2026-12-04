@@ -7,7 +7,7 @@
         <purpose>IFC-to-CityGML 3.0 Georeferencing Gate (Tier 1)</purpose>
     </info>
     <specifications>
-        <specification name="LoGeoRef 10A - Site Postal Address Reference" ifcVersion="IFC4" identifier="LGR-10A">
+        <specification name="LoGeoRef 10 - Site Postal Address" ifcVersion="IFC4" identifier="LGR-10">
             <applicability minOccurs="0" maxOccurs="unbounded">
                 <entity>
                     <name>
@@ -19,32 +19,6 @@
                 <attribute cardinality="required">
                     <name>
                         <simpleValue>SiteAddress</simpleValue>
-                    </name>
-                </attribute>
-            </requirements>
-        </specification>
-        <specification name="LoGeoRef 10B - Postal Address Fields" ifcVersion="IFC4" identifier="LGR-10B">
-            <applicability minOccurs="1" maxOccurs="unbounded">
-                <entity>
-                    <name>
-                        <simpleValue>IFCPOSTALADDRESS</simpleValue>
-                    </name>
-                </entity>
-            </applicability>
-            <requirements>
-                <attribute cardinality="required">
-                    <name>
-                        <simpleValue>Town</simpleValue>
-                    </name>
-                </attribute>
-                <attribute cardinality="required">
-                    <name>
-                        <simpleValue>Region</simpleValue>
-                    </name>
-                </attribute>
-                <attribute cardinality="required">
-                    <name>
-                        <simpleValue>Country</simpleValue>
                     </name>
                 </attribute>
             </requirements>
