@@ -1,56 +1,56 @@
-# GeoBIM: Automated IDS-Validated IFC 4 to CityGML 3.0 Framework
+# Pre-Conversion Georeferencing Diagnostics for BIM-to-GIS Integration: Validating IFC 4 LoGeoRef Readiness for CityGML 3.0 and 3DCityDB v5
 
-> **Status:** Active Research — Professional Master in BIM Thesis  
+> **Status:** Active Research — Master of Qualification and Specialization in BIM and Management Thesis  
 > **Approach:** 100% Open Standards & Open-Source Tooling (Zero Proprietary Middleware)
 
 ## Overview
 
-Building Information Modeling (BIM) and Geographic Information Systems (GIS) operate under fundamentally different coordinate systems, geometric paradigms, and semantic structures. In practice, standard **Revit → IFC 4** exports suffer from weak georeferencing (`LoGeoRef20`), inconsistent spatial hierarchies, and missing properties—causing positional drift and semantic loss when integrated into 3D urban GIS environments.
+Building Information Modeling (BIM) and Geographic Information Systems (GIS) rely on different spatial reference models, coordinate conventions, and data structures. In practice, **IFC 4** exports often suffer from incomplete georeferencing, mixed or unverified `LoGeoRef` levels, and silent contradictions across spatial/CRS definitions—creating positional errors, ambiguity, and integration issues when brought into 3D urban GIS environments.
 
-This repository hosts a reproducible, vendor-neutral **openBIM-to-GIS integration pipeline** that introduces an automated pre-conversion quality gate (**buildingSMART IDS 1.0** + **LoGeoRef50**) before transforming multi-story **IFC 4** building models into **OGC CityGML 3.0**, storing them in **3DCityDB v5**, and integrating them into **QGIS** for smart-city urban analysis.
+This repository hosts a reproducible, open-source **pre-conversion georeferencing diagnostic and integration pipeline** using **buildingSMART IDS (`IfcTester`)** and **Python (`IfcOpenShell`)** to evaluate **LoGeoRef (10–50)** readiness, determine the highest valid level, and detect cross-level alignment or contradictions before transforming **IFC 4** models into **OGC CityGML 3.0**, storing them in **3DCityDB v5**, and inspecting/analyzing them in **QGIS**.
 
 ---
 
 ## Core Objectives
 
-1. **Baseline Loss Audit:** Quantify coordinate drift, geometric issues, and attribute loss in unvalidated ("dirty") Revit-to-IFC 4 → CityGML 3.0 conversions.
-2. **Upstream Quality Gate:** Author a machine-readable **GeoBIM Readiness IDS (`.ids`)** specification and automated Python (`IfcOpenShell` / `IfcTester`) validation workflow enforcing `LoGeoRef50` georeferencing and required semantic properties.
-3. **Open-Source Integration:** Execute reproducible IFC 4 → CityGML 3.0 schema transformation and multi-scale ingestion into **3DCityDB v5 (PostgreSQL/PostGIS)** alongside surrounding neighborhood context.
-4. **Urban Analytical Validation:** Demonstrate end-to-end indoor-to-outdoor spatial continuity (e.g., emergency evacuation routing) with quantitative **Before vs. After** KPIs.
+1. **Baseline & Failure Mode Audit:** Examine how missing, partial, or conflicting georeferencing definitions in **IFC 4** models behave across **LoGeoRef** levels and downstream **CityGML 3.0 / 3DCityDB v5** integration.
+2. **Multi-Level Readiness & Alignment Gate:** Combine **IDS (`IfcTester`)** structural/attribute checks with **Python (`IfcOpenShell`)** diagnostic logic to identify present vs. valid `LoGeoRef (10–50)` levels, report the highest valid level, and flag alignment or contradictions across coexisting representations.
+3. **Downstream GIS Integration Testbed:** Execute reproducible **IFC 4 → CityGML 3.0** conversion and **3DCityDB v5 (PostgreSQL/PostGIS)** ingestion to evaluate spatial placement, alignment, and readiness outcomes in a GIS context.
+4. **Reproducible Reporting & Evaluation:** Generate deterministic, repeatable readiness and alignment reports with clear quantitative and spatial indicators across test cases.
 
 ---
 
 ## Open-Source Technology Stack
 
-| Pipeline Stage | Open Standard | Open-Source Tooling |
+| Pipeline Stage | Open Standard / Target | Open-Source Tooling |
 | :--- | :--- | :--- |
-| **BIM Inspection & Georeferencing** | IFC 4 (ISO 16739-1) | Bonsai (BlenderBIM), FZKViewer |
-| **Automated QA/QC Gate** | buildingSMART IDS 1.0 | Python, IfcOpenShell, IfcTester |
+| **BIM Inspection & Authoring** | IFC 4 (ISO 16739-1) | Bonsai (BlenderBIM), FZKViewer |
+| **GeoRef Readiness & Alignment Gate** | buildingSMART IDS, LoGeoRef (10–50) | Python, IfcOpenShell, IfcTester |
 | **Schema Transformation** | IFC 4 → CityGML 3.0 | TUM `ifc-to-citygml3`, IDIBAU `ifc2citygml` |
 | **3D Spatial Database** | OGC CityGML 3.0 | Docker, PostgreSQL + PostGIS, 3DCityDB v5 |
-| **GIS & Urban Analysis** | OGC Simple Features / EPSG | QGIS (LTR), OpenStreetMap |
+| **GIS Inspection & Spatial Checks** | OGC Simple Features / EPSG | QGIS (LTR), OpenStreetMap / Reference Layers |
 
 ---
 
 ## Planned Repository Structure
 
-* **`01_ids_rules/`** — Machine-readable GeoBIM Readiness IDS XML rules and IFC 4 ↔ CityGML 3.0 mapping tables.
-* **`02_scripts/`** — Python automation scripts (`IfcOpenShell` inspection, `IfcTester` compliance checks, and KPI evaluation).
-* **`03_database_docker/`** — Reproducible Docker setup for 3DCityDB v5 (PostgreSQL/PostGIS).
-* **`04_qgis_analysis/`** — Spatial queries, layer styles, and indoor–outdoor analysis workflows.
-* **`05_sample_data/`** — Lightweight open test models and external dataset links.
-* **`docs/`** — Architecture diagrams, validation screenshots, and HTML IDS compliance reports.
+- **`01_ids_rules/`** — Machine-readable IDS XML rules for `LoGeoRef (10–50)` entity, attribute, and type checks.
+- **`02_scripts/`** — Python automation scripts (`IfcOpenShell` inspection, `IfcTester` execution, cross-level alignment/contradiction logic, and readiness reporting).
+- **`03_database_docker/`** — Reproducible **3DCityDB v5 (PostgreSQL/PostGIS)** setup and `citydb-tool` import/export workflows.
+- **`04_qgis_analysis/`** — QGIS projects, spatial checks, and reference layer comparisons.
+- **`05_sample_data/`** — Controlled IFC 4 test cases (missing, partial, aligned, and conflicting georeferencing) and reference datasets.
+- **`docs/`** — Architecture diagrams, diagnostic report examples, and experiment notes.
 
 ---
 
-## Validation Metrics (To Be Populated)
+## Evaluation Metrics (To Be Populated)
 
-| KPI | Baseline (Dirty Export) | Validated (IDS + LoGeoRef50) |
+| Metric / Indicator | Baseline / Unvalidated Case | Validated / Aligned Case |
 | :--- | :--- | :--- |
-| **Horizontal Positional Drift ($\Delta XY$)** | *Pending baseline test* | *Target: < 0.05 m* |
-| **Semantic Attribute Retention (%)** | *Pending baseline test* | *Target: > 95%* |
-| **Entity Mapping Completeness (%)** | *Pending baseline test* | *Pending validation* |
-| **Compliance Audit Time** | *Manual inspection* | *Automated (< 30 sec)* |
+| **Highest Valid LoGeoRef Level** | *Pending test runs* | *Reported per model (10–50)* |
+| **Cross-Level Alignment Status** | *Unchecked / potential conflict* | *Aligned vs. Contradicting flagged* |
+| **Horizontal / Vertical Offset (ΔXY / ΔZ)** | *Pending baseline test* | *Measured against reference / CRS* |
+| **Diagnostic Audit Execution** | *Manual inspection* | *Automated & deterministic* |
 
 ---
 
