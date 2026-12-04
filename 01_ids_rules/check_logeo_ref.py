@@ -9,16 +9,19 @@ def check_logeo_ref(ifc_path: str) -> dict[str, dict]:
     level_results = {
         "LoGeoRef 10": {"passed": False, "missing": []},
         "LoGeoRef 20": {"passed": False, "missing": []},
+        "LoGeoRef 30": {"passed": False, "missing": []},
     }
 
     if not sites:
         print("[FAIL] No IfcSite found.")
         level_results["LoGeoRef 10"]["missing"].append("IfcSite")
         level_results["LoGeoRef 20"]["missing"].append("IfcSite")
+        level_results["LoGeoRef 30"]["missing"].append("IfcSite")
         return level_results
 
     missing_10: list[str] = []
     missing_20: list[str] = []
+    missing_30: list[str] = []
 
     for site in sites:
         print(f"Checking IfcSite ({site.GlobalId})...")
@@ -62,9 +65,39 @@ def check_logeo_ref(ifc_path: str) -> dict[str, dict]:
             if not present:
                 missing_20.append(attr)
 
+        # --- LoGeoRef 30: Local / engineering placement presence ---
+        placement = getattr(site, "ObjectPlacement", None)
+        has_placement = placement is not None
+        print(
+            f"  [{'PASS' if has_placement else 'FAIL'}] [LoGeoRef 30] "
+            f"ObjectPlacement present: {has_placement}"
+        )
+        if not has_placement:
+            missing_30.append("ObjectPlacement")
+        else:
+            rel_placement = getattr(placement, "RelativePlacement", None)
+            has_rel = rel_placement is not None
+            print(
+                f"  [{'PASS' if has_rel else 'FAIL'}] [LoGeoRef 30] "
+                f"RelativePlacement present: {has_rel}"
+            )
+            if not has_rel:
+                missing_30.append("RelativePlacement")
+            else:
+                location = getattr(rel_placement, "Location", None)
+                coords = getattr(location, "Coordinates", None) if location else None
+                has_coords = bool(coords and len(coords) >= 2)
+                print(
+                    f"  [{'PASS' if has_coords else 'FAIL'}] [LoGeoRef 30] "
+                    f"Location.Coordinates present: {has_coords} ({coords!r})"
+                )
+                if not has_coords:
+                    missing_30.append("Location.Coordinates")
+
     # Deduplicate while preserving order in case a model has multiple IfcSite entities
     unique_missing_10 = list(dict.fromkeys(missing_10))
     unique_missing_20 = list(dict.fromkeys(missing_20))
+    unique_missing_30 = list(dict.fromkeys(missing_30))
 
     level_results["LoGeoRef 10"] = {
         "passed": len(unique_missing_10) == 0,
@@ -73,6 +106,10 @@ def check_logeo_ref(ifc_path: str) -> dict[str, dict]:
     level_results["LoGeoRef 20"] = {
         "passed": len(unique_missing_20) == 0,
         "missing": unique_missing_20,
+    }
+    level_results["LoGeoRef 30"] = {
+        "passed": len(unique_missing_30) == 0,
+        "missing": unique_missing_30,
     }
 
     print("\n--- Summary by LoGeoRef Level ---")
