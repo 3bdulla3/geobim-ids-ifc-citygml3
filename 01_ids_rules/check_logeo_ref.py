@@ -10,18 +10,19 @@ def check_logeo_ref(ifc_path: str) -> dict[str, dict]:
         "LoGeoRef 10": {"passed": False, "missing": []},
         "LoGeoRef 20": {"passed": False, "missing": []},
         "LoGeoRef 30": {"passed": False, "missing": []},
+        "LoGeoRef 40": {"passed": False, "missing": []},
     }
 
     if not sites:
         print("[FAIL] No IfcSite found.")
-        level_results["LoGeoRef 10"]["missing"].append("IfcSite")
-        level_results["LoGeoRef 20"]["missing"].append("IfcSite")
-        level_results["LoGeoRef 30"]["missing"].append("IfcSite")
+        for level in level_results:
+            level_results[level]["missing"].append("IfcSite")
         return level_results
 
     missing_10: list[str] = []
     missing_20: list[str] = []
     missing_30: list[str] = []
+    missing_40: list[str] = []
 
     for site in sites:
         print(f"Checking IfcSite ({site.GlobalId})...")
@@ -94,10 +95,47 @@ def check_logeo_ref(ifc_path: str) -> dict[str, dict]:
                 if not has_coords:
                     missing_30.append("Location.Coordinates")
 
-    # Deduplicate while preserving order in case a model has multiple IfcSite entities
+    # --- LoGeoRef 40: TrueNorth on top-level 3D GeometricRepresentationContext ---
+    print("Checking IfcGeometricRepresentationContext for TrueNorth...")
+    contexts = [
+        c
+        for c in model.by_type("IfcGeometricRepresentationContext")
+        if not c.is_a("IfcGeometricRepresentationSubContext")
+        and getattr(c, "ContextType", None) == "Model"
+    ] or [
+        c
+        for c in model.by_type("IfcGeometricRepresentationContext")
+        if not c.is_a("IfcGeometricRepresentationSubContext")
+    ]
+
+    if not contexts:
+        print("  [FAIL] [LoGeoRef 40] No top-level IfcGeometricRepresentationContext found.")
+        missing_40.append("IfcGeometricRepresentationContext")
+    else:
+        for ctx in contexts:
+            true_north = getattr(ctx, "TrueNorth", None)
+            has_tn = true_north is not None
+            print(
+                f"  [{'PASS' if has_tn else 'FAIL'}] [LoGeoRef 40] "
+                f"Context #{ctx.id()} TrueNorth present: {has_tn}"
+            )
+            if not has_tn:
+                missing_40.append("TrueNorth")
+            else:
+                ratios = getattr(true_north, "DirectionRatios", None)
+                has_ratios = bool(ratios and len(ratios) >= 2)
+                print(
+                    f"  [{'PASS' if has_ratios else 'FAIL'}] [LoGeoRef 40] "
+                    f"TrueNorth.DirectionRatios present: {has_ratios} ({ratios!r})"
+                )
+                if not has_ratios:
+                    missing_40.append("TrueNorth.DirectionRatios")
+
+    # Deduplicate while preserving order
     unique_missing_10 = list(dict.fromkeys(missing_10))
     unique_missing_20 = list(dict.fromkeys(missing_20))
     unique_missing_30 = list(dict.fromkeys(missing_30))
+    unique_missing_40 = list(dict.fromkeys(missing_40))
 
     level_results["LoGeoRef 10"] = {
         "passed": len(unique_missing_10) == 0,
@@ -110,6 +148,10 @@ def check_logeo_ref(ifc_path: str) -> dict[str, dict]:
     level_results["LoGeoRef 30"] = {
         "passed": len(unique_missing_30) == 0,
         "missing": unique_missing_30,
+    }
+    level_results["LoGeoRef 40"] = {
+        "passed": len(unique_missing_40) == 0,
+        "missing": unique_missing_40,
     }
 
     print("\n--- Summary by LoGeoRef Level ---")
