@@ -213,7 +213,7 @@ def check_logeo_ref(ifc_path: str) -> dict[str, dict]:
 
 if __name__ == "__main__":
     if len(sys.argv) < 2:
-        print("Usage: python 01_ids_rules/check_logeo_ref.py <path/to/model.ifc>")
+        print(f"Usage: python {sys.argv[0]} <path/to/model.ifc>")
         sys.exit(1)
 
     results = check_logeo_ref(sys.argv[1])
