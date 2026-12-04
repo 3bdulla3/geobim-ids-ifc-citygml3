@@ -65,5 +65,29 @@
                 </attribute>
             </requirements>
         </specification>
+        <specification name="LoGeoRef 40 - TrueNorth Orientation" ifcVersion="IFC4" identifier="LGR-40">
+            <applicability minOccurs="0" maxOccurs="unbounded">
+                <entity>
+                    <name>
+                        <simpleValue>IFCGEOMETRICREPRESENTATIONCONTEXT</simpleValue>
+                    </name>
+                </entity>
+                <attribute>
+                    <name>
+                        <simpleValue>ContextType</simpleValue>
+                    </name>
+                    <value>
+                        <simpleValue>Model</simpleValue>
+                    </value>
+                </attribute>
+            </applicability>
+            <requirements>
+                <attribute cardinality="required">
+                    <name>
+                        <simpleValue>TrueNorth</simpleValue>
+                    </name>
+                </attribute>
+            </requirements>
+        </specification>
     </specifications>
 </ids>
