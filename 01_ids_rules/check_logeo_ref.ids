@@ -1,0 +1,27 @@
+<?xml version='1.0' encoding='utf-8'?>
+<ids xmlns="http://standards.buildingsmart.org/IDS" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://standards.buildingsmart.org/IDS http://standards.buildingsmart.org/IDS/1.0/ids.xsd">
+    <info>
+        <title>GeoBIM LoGeoRef Validation Suite (IDS 1.0)</title>
+        <version>1.0</version>
+        <description>Generic, reproducible IDS 1.0 schema checks for LoGeoRef 10-50.</description>
+        <purpose>IFC-to-CityGML 3.0 Georeferencing Gate (Tier 1)</purpose>
+    </info>
+    <specifications>
+        <specification name="LoGeoRef 10 - Site Postal Address" ifcVersion="IFC4" identifier="LGR-10">
+            <applicability minOccurs="0" maxOccurs="unbounded">
+                <entity>
+                    <name>
+                        <simpleValue>IFCSITE</simpleValue>
+                    </name>
+                </entity>
+            </applicability>
+            <requirements>
+                <attribute cardinality="required">
+                    <name>
+                        <simpleValue>SiteAddress</simpleValue>
+                    </name>
+                </attribute>
+            </requirements>
+        </specification>
+    </specifications>
+</ids>
