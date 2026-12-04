@@ -23,5 +23,31 @@
                 </attribute>
             </requirements>
         </specification>
+        <specification name="LoGeoRef 20 - Geographic Coordinates" ifcVersion="IFC4" identifier="LGR-20">
+            <applicability minOccurs="0" maxOccurs="unbounded">
+                <entity>
+                    <name>
+                        <simpleValue>IFCSITE</simpleValue>
+                    </name>
+                </entity>
+            </applicability>
+            <requirements>
+                <attribute cardinality="required">
+                    <name>
+                        <simpleValue>RefLatitude</simpleValue>
+                    </name>
+                </attribute>
+                <attribute cardinality="required">
+                    <name>
+                        <simpleValue>RefLongitude</simpleValue>
+                    </name>
+                </attribute>
+                <attribute cardinality="required">
+                    <name>
+                        <simpleValue>RefElevation</simpleValue>
+                    </name>
+                </attribute>
+            </requirements>
+        </specification>
     </specifications>
 </ids>
