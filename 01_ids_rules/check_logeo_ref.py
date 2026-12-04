@@ -14,24 +14,43 @@ def check_logeo_ref(ifc_path: str) -> bool:
 
     for site in sites:
         print(f"Checking IfcSite ({site.GlobalId})...")
+
+        # --- LoGeoRef 10: Postal Address presence ---
         addr = site.SiteAddress
-
         if addr is None:
-            print("  [FAIL] SiteAddress is missing.")
+            print("  [FAIL] [LoGeoRef 10] SiteAddress is missing.")
             passed = False
-            continue
+        else:
+            print(f"  [PASS] [LoGeoRef 10] SiteAddress exists (#{addr.id()})")
 
-        print(f"  [PASS] SiteAddress exists (#{addr.id()})")
+            has_lines = bool(
+                addr.AddressLines and any(str(line).strip() for line in addr.AddressLines)
+            )
+            print(
+                f"  [{'PASS' if has_lines else 'FAIL'}] [LoGeoRef 10] "
+                f"AddressLines present: {has_lines}"
+            )
+            if not has_lines:
+                passed = False
 
-        has_lines = bool(addr.AddressLines and any(line.strip() for line in addr.AddressLines))
-        print(f"  [{'PASS' if has_lines else 'FAIL'}] AddressLines present: {has_lines}")
-        if not has_lines:
-            passed = False
+            for attr in ("Town", "Region", "Country"):
+                val = getattr(addr, attr, None)
+                present = bool(val and str(val).strip())
+                print(
+                    f"  [{'PASS' if present else 'FAIL'}] [LoGeoRef 10] "
+                    f"{attr} present: {present} ({val!r})"
+                )
+                if not present:
+                    passed = False
 
-        for attr in ("Town", "Region", "Country"):
-            val = getattr(addr, attr, None)
-            present = bool(val and str(val).strip())
-            print(f"  [{'PASS' if present else 'FAIL'}] {attr} present: {present} ({val!r})")
+        # --- LoGeoRef 20: Geographic reference attributes presence ---
+        for attr in ("RefLatitude", "RefLongitude", "RefElevation"):
+            val = getattr(site, attr, None)
+            present = val is not None
+            print(
+                f"  [{'PASS' if present else 'FAIL'}] [LoGeoRef 20] "
+                f"{attr} present: {present} ({val!r})"
+            )
             if not present:
                 passed = False
 
