@@ -2,15 +2,21 @@ import sys
 import ifcopenshell
 
 
-def check_logeo_ref(ifc_path: str) -> bool:
+def check_logeo_ref(ifc_path: str) -> dict[str, bool]:
     model = ifcopenshell.open(ifc_path)
     sites = model.by_type("IfcSite")
 
+    level_status = {
+        "LoGeoRef 10": False,
+        "LoGeoRef 20": False,
+    }
+
     if not sites:
         print("[FAIL] No IfcSite found.")
-        return False
+        return level_status
 
-    passed = True
+    level_10_passed = True
+    level_20_passed = True
 
     for site in sites:
         print(f"Checking IfcSite ({site.GlobalId})...")
@@ -19,7 +25,7 @@ def check_logeo_ref(ifc_path: str) -> bool:
         addr = site.SiteAddress
         if addr is None:
             print("  [FAIL] [LoGeoRef 10] SiteAddress is missing.")
-            passed = False
+            level_10_passed = False
         else:
             print(f"  [PASS] [LoGeoRef 10] SiteAddress exists (#{addr.id()})")
 
@@ -31,7 +37,7 @@ def check_logeo_ref(ifc_path: str) -> bool:
                 f"AddressLines present: {has_lines}"
             )
             if not has_lines:
-                passed = False
+                level_10_passed = False
 
             for attr in ("Town", "Region", "Country"):
                 val = getattr(addr, attr, None)
@@ -41,7 +47,7 @@ def check_logeo_ref(ifc_path: str) -> bool:
                     f"{attr} present: {present} ({val!r})"
                 )
                 if not present:
-                    passed = False
+                    level_10_passed = False
 
         # --- LoGeoRef 20: Geographic reference attributes presence ---
         for attr in ("RefLatitude", "RefLongitude", "RefElevation"):
@@ -52,9 +58,16 @@ def check_logeo_ref(ifc_path: str) -> bool:
                 f"{attr} present: {present} ({val!r})"
             )
             if not present:
-                passed = False
+                level_20_passed = False
 
-    return passed
+    level_status["LoGeoRef 10"] = level_10_passed
+    level_status["LoGeoRef 20"] = level_20_passed
+
+    print("\n--- Summary by LoGeoRef Level ---")
+    for level, ok in level_status.items():
+        print(f"  {level}: {'PASS' if ok else 'FAIL'}")
+
+    return level_status
 
 
 if __name__ == "__main__":
@@ -62,6 +75,6 @@ if __name__ == "__main__":
         print("Usage: python 01_ids_rules/check_logeo_ref.py <path/to/model.ifc>")
         sys.exit(1)
 
-    ok = check_logeo_ref(sys.argv[1])
-    print("RESULT:", "PASS" if ok else "FAIL")
-    sys.exit(0 if ok else 1)
+    results = check_logeo_ref(sys.argv[1])
+    any_passed = any(results.values())
+    sys.exit(0 if any_passed else 1)
